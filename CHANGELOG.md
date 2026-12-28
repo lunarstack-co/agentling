@@ -8,6 +8,7 @@ to follow [semantic versioning](https://semver.org/).
 
 ### Added
 
+- Add an offline example that displays a retry notice after a model rate limit.
 - Add an offline example showing how to interrupt a streamed run after a tool
   result and resume the same task.
 

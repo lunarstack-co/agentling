@@ -15,6 +15,7 @@ import examples.cli_math_tutor as math_tutor
 import examples.cli_memory_chat as memory_chat
 import examples.cli_notes_agent as notes_agent
 import examples.cli_repo_assistant as repo_assistant
+import examples.cli_retry_policy as retry_policy
 import examples.custom_model_generate_only as generate_only
 import examples.providers.record as record
 from agentling import (
@@ -64,6 +65,7 @@ def test_offline_examples_expose_build_agent_and_main() -> None:
         interrupt_resume,
         memory_chat,
         observer,
+        retry_policy,
     ):
         assert callable(module.build_agent)
         assert callable(module.main)
@@ -79,6 +81,17 @@ async def test_failure_recovery_recovers_from_tool_errors() -> None:
     assert action_steps
     errors = [r for s in action_steps for r in s.tool_results if r.is_error]
     assert errors  # the tool failure came back as an observation
+
+
+async def test_retry_policy_reports_one_wait_then_answers(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    answer = await retry_policy.build_agent().start().run("Try once more.")
+
+    assert answer == "Done after one retry."
+    assert capsys.readouterr().out.splitlines() == [
+        "retry 1/2 in 0.01s after ModelRateLimitError"
+    ]
 
 
 async def test_interrupt_resume_continues_without_new_task() -> None:
