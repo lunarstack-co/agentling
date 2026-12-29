@@ -8,6 +8,9 @@ and its 0.2 replacement.
 
 Saved sessions keep working: 0.2 loads memory saved by 0.1.
 
+For examples tested against Agentling 0.2, see
+[Migrate from 0.1](https://agentling.dev/docs/how-to/migrate-from-0-1).
+
 ## OpenAIModel is gone
 
 Agentling no longer imports or depends on `openai`. Copy the reference adapter
