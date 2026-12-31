@@ -8,6 +8,8 @@ to follow [semantic versioning](https://semver.org/).
 
 ### Added
 
+- Add an offline example that writes tool calls, results, usage and timing to a
+  JSON Lines file with an async step callback.
 - Add an offline example showing how to interrupt a streamed run after a tool
   result and resume the same task.
 
