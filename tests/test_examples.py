@@ -1,3 +1,4 @@
+import json
 import re
 import subprocess
 import sys
@@ -15,6 +16,7 @@ import examples.cli_math_tutor as math_tutor
 import examples.cli_memory_chat as memory_chat
 import examples.cli_notes_agent as notes_agent
 import examples.cli_repo_assistant as repo_assistant
+import examples.cli_step_trace as step_trace
 import examples.custom_model_generate_only as generate_only
 import examples.providers.record as record
 from agentling import (
@@ -64,6 +66,7 @@ def test_offline_examples_expose_build_agent_and_main() -> None:
         interrupt_resume,
         memory_chat,
         observer,
+        step_trace,
     ):
         assert callable(module.build_agent)
         assert callable(module.main)
@@ -171,6 +174,46 @@ async def test_observer_handles_every_event_type() -> None:
         "FinalEvent",
     ):
         assert counts.get(event_type, 0) >= 1
+
+
+async def test_step_trace_matches_action_steps(tmp_path: Path) -> None:
+    trace_path = tmp_path / "trace.jsonl"
+    session = step_trace.build_agent(trace_path).start()
+    assert await session.run("Double 21.") == "42"
+
+    actions = [step for step in session.memory.steps if isinstance(step, ActionStep)]
+    records = [json.loads(line) for line in trace_path.read_text("utf-8").splitlines()]
+    assert len(records) == len(actions) == 2
+    for number, (entry, action) in enumerate(zip(records, actions, strict=True), 1):
+        assert set(entry) == {
+            "step",
+            "tool_calls",
+            "tool_results",
+            "usage",
+            "duration",
+        }
+        assert entry["step"] == number
+        assert entry["duration"] == action.duration
+        assert action.duration is not None and action.duration >= 0
+        assert entry["tool_results"] == [
+            {
+                "name": result.name,
+                "content": result.content,
+                "is_error": result.is_error,
+            }
+            for result in action.tool_results
+        ]
+    assert [entry["tool_calls"] for entry in records] == [
+        [{"name": "double", "arguments": {"value": 21}}],
+        [{"name": "final_answer", "arguments": {"answer": "42"}}],
+    ]
+    assert records[0]["usage"] == {
+        "input_tokens": 8,
+        "output_tokens": 3,
+        "cached_input_tokens": 0,
+        "reasoning_tokens": 0,
+    }
+    assert records[1]["usage"] is None  # not every provider reports usage
 
 
 # API-backed examples (driven offline with an injected fake model)

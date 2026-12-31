@@ -397,6 +397,7 @@ uv run python -m examples.cli_failure_recovery        # tool errors the model re
 uv run python -m examples.cli_interrupt_resume        # interrupt after a tool result, then resume
 uv run python -m examples.cli_memory_chat             # save a session and continue it
 uv run python -m examples.cli_advanced_observer       # every event type, and context_manager
+uv run python -m examples.cli_step_trace              # async step callbacks to a JSON Lines trace
 uv run python -m examples.cli_dynamic_tools           # add and remove tools on a live session
 uv run python -m examples.custom_model_generate_only  # a backend that can't stream
 ```
